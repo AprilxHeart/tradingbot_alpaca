@@ -37,6 +37,7 @@ class Config:
     
     # Execution mode
     DRY_RUN = os.getenv("DRY_RUN", "false").lower() == "true"
+    SKIP_MARKET_CHECK = os.getenv("SKIP_MARKET_CHECK", "false").lower() == "true"
     
     # Database
     DB_PATH = os.getenv("DB_PATH", "data/trading_bot.db")

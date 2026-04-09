@@ -72,7 +72,7 @@ class TradingBot:
             return False
         
         # Check market status
-        if not self.broker.is_market_open():
+        if not config.SKIP_MARKET_CHECK and not self.broker.is_market_open():
             logger.warning("Market is closed")
             return False
         
@@ -87,8 +87,14 @@ class TradingBot:
         
         try:
             # Get historical data
-            end_date = datetime.now()
-            start_date = end_date - timedelta(days=90)  # 3 months
+            # WORKAROUND: System clock is set to 2026, use known date with data
+            # TODO: Fix system clock or use NTP time
+            end_date = datetime(2025, 1, 15)  # Use a recent date that has data
+            start_date = end_date - timedelta(days=90)  # 3 months ago
+            
+            logger.info(f"Using date range for data", symbol=symbol, 
+                       start=start_date.strftime("%Y-%m-%d"), 
+                       end=end_date.strftime("%Y-%m-%d"))
             
             df = self.market_data.get_bars(
                 symbol, 

@@ -22,8 +22,21 @@ class MarketDataClient:
         self.retry_delay = retry_delay
     
     def get_bars(self, symbol: str, timeframe: TimeFrame, start: datetime, 
-                 end: Optional[datetime] = None, limit: Optional[int] = None) -> Optional[pd.DataFrame]:
-        """Get historical bars with retry logic"""
+                 end: Optional[datetime] = None, limit: Optional[int] = None, 
+                 feed: str = "iex") -> Optional[pd.DataFrame]:
+        """Get historical bars with retry logic
+        
+        Args:
+            symbol: Stock symbol
+            timeframe: TimeFrame (Day, Hour, Minute)
+            start: Start datetime
+            end: End datetime (optional)
+            limit: Max number of bars (optional)
+            feed: Data feed - 'iex' (free, 15min delay) or 'sip' (paid, real-time)
+        """
+        logger.info(f"Requesting bars", symbol=symbol, start=start.strftime("%Y-%m-%d"), 
+                   end=end.strftime("%Y-%m-%d") if end else "None", feed=feed)
+        
         for attempt in range(self.max_retries):
             try:
                 request_params = StockBarsRequest(
@@ -31,22 +44,30 @@ class MarketDataClient:
                     timeframe=timeframe,
                     start=start,
                     end=end,
-                    limit=limit
+                    limit=limit,
+                    feed=feed  # Use IEX feed for free tier
                 )
                 
                 bars = self.client.get_stock_bars(request_params)
                 
                 if bars and symbol in bars:
                     df = bars[symbol].df
-                    logger.info(f"Fetched {len(df)} bars", symbol=symbol, timeframe=str(timeframe))
+                    logger.info(f"Fetched {len(df)} bars", symbol=symbol, timeframe=str(timeframe), feed=feed)
                     return df
                 else:
                     logger.warning(f"No data returned", symbol=symbol)
                     return None
                     
             except Exception as e:
-                logger.error(f"Attempt {attempt + 1}/{self.max_retries} failed: {str(e)}", 
+                error_msg = str(e)
+                logger.error(f"Attempt {attempt + 1}/{self.max_retries} failed: {error_msg}", 
                            symbol=symbol, error=type(e).__name__)
+                
+                # If SIP subscription error and using sip feed, retry with iex
+                if "subscription does not permit" in error_msg.lower() and feed == "sip":
+                    logger.warning(f"SIP data not available, switching to IEX feed", symbol=symbol)
+                    feed = "iex"
+                    continue
                 
                 if attempt < self.max_retries - 1:
                     wait_time = self.retry_delay * (2 ** attempt)  # Exponential backoff
@@ -59,12 +80,12 @@ class MarketDataClient:
         return None
     
     def get_latest_price(self, symbol: str) -> Optional[float]:
-        """Get latest price for symbol"""
+        """Get latest price for symbol (uses IEX feed for free tier)"""
         try:
             end = datetime.now()
-            start = end - timedelta(days=1)
+            start = end - timedelta(days=2)  # Get last 2 days to ensure data
             
-            df = self.get_bars(symbol, TimeFrame.Minute, start, end, limit=1)
+            df = self.get_bars(symbol, TimeFrame.Day, start, end, limit=5, feed="iex")
             
             if df is not None and not df.empty:
                 return float(df['close'].iloc[-1])
