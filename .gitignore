@@ -2,9 +2,16 @@ pyenv
 
 .env
 
+# Python cache
+__pycache__/
+*.pyc
+*.pyo
+
 # Trading Bot Specific
 logs/
-data/
+data/*.db
+data/*.csv
+data/*.json
 *.db
 *.lock
 
