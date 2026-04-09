@@ -1,0 +1,25 @@
+[Unit]
+Description=Alpaca Trading Bot Daemon (Continuous Operation)
+After=network.target
+
+[Service]
+Type=simple
+User=YOUR_USERNAME
+WorkingDirectory=/opt/trading-bot
+Environment="PATH=/opt/trading-bot/venv/bin"
+ExecStart=/opt/trading-bot/venv/bin/python /opt/trading-bot/bot_daemon.py
+Restart=always
+RestartSec=60
+StandardOutput=append:/opt/trading-bot/logs/daemon.log
+StandardError=append:/opt/trading-bot/logs/daemon_error.log
+
+# Resource limits
+MemoryMax=1G
+CPUQuota=50%
+
+# Watchdog
+WatchdogSec=7200
+NotifyAccess=all
+
+[Install]
+WantedBy=multi-user.target

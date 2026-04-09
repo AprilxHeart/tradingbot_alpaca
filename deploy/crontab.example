@@ -1,0 +1,14 @@
+# Trading Bot Cron Jobs
+# Edit with: crontab -e
+
+# Run bot every day at 9:30 AM (market open) on weekdays
+30 9 * * 1-5 cd /opt/trading-bot && /opt/trading-bot/venv/bin/python /opt/trading-bot/cli.py run >> /opt/trading-bot/logs/cron.log 2>&1
+
+# Alternative: Run every hour during market hours (9 AM - 4 PM)
+# 0 9-16 * * 1-5 cd /opt/trading-bot && /opt/trading-bot/venv/bin/python /opt/trading-bot/cli.py run >> /opt/trading-bot/logs/cron.log 2>&1
+
+# Health check every day at 9:00 AM
+0 9 * * 1-5 cd /opt/trading-bot && /opt/trading-bot/venv/bin/python /opt/trading-bot/cli.py health >> /opt/trading-bot/logs/health.log 2>&1
+
+# Status check every day at 5:00 PM (after market close)
+0 17 * * 1-5 cd /opt/trading-bot && /opt/trading-bot/venv/bin/python /opt/trading-bot/cli.py status >> /opt/trading-bot/logs/status.log 2>&1

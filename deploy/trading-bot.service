@@ -1,0 +1,17 @@
+[Unit]
+Description=Alpaca Trading Bot
+After=network.target
+
+[Service]
+Type=simple
+User=YOUR_USERNAME
+WorkingDirectory=/opt/trading-bot
+Environment="PATH=/opt/trading-bot/venv/bin"
+ExecStart=/opt/trading-bot/venv/bin/python /opt/trading-bot/cli.py run
+Restart=on-failure
+RestartSec=60
+StandardOutput=append:/opt/trading-bot/logs/service.log
+StandardError=append:/opt/trading-bot/logs/service_error.log
+
+[Install]
+WantedBy=multi-user.target

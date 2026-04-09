@@ -1,33 +1,61 @@
 """
-writen by: BL@CKC@T
-telegram: https://t.me/blackcat_919
+Legacy main.py - Use bot.py or cli.py instead
+
+This file is kept for backward compatibility.
+For production use, run: python cli.py run
 """
-import alpaca_trade_api as tradeapi
-from alpaca.trading.client import TradingClient
-from alpaca.trading.requests import *
-from alpaca.trading.enums import AssetClass
-from alpaca.trading.requests import MarketOrderRequest
-from alpaca.trading.enums import OrderSide, TimeInForce, OrderClass
-from orders import execute_buy_order, execute_sell_order
 from dotenv import load_dotenv
 import os
 
 load_dotenv()
 
-API_KEY = os.getenv("API_KEY")
-SECRET_KEY = os.getenv("SECRET_KEY")
+# Load from .env
+ALPACA_API_KEY = os.getenv("ALPACA_API_KEY")
+ALPACA_SECRET_KEY = os.getenv("ALPACA_SECRET_KEY")
+ALPACA_BASE_URL = os.getenv("ALPACA_BASE_URL", "https://paper-api.alpaca.markets/v2")
 
-trading_client = TradingClient(API_KEY, SECRET_KEY)
-
-api = tradeapi.REST(API_KEY, SECRET_KEY, base_url='https://paper-api.alpaca.markets')
-
-def print_account_details():
-    # Get our account information.
-    account = trading_client.get_account()
-
-    # Check if our account is restricted from trading.
-    if account.trading_blocked:
-        print('Account is currently restricted from trading.')
-
-    # Check how much money we can use to open new positions.
-    print('${} is available as buying power.'.format(account.buying_power))
+if __name__ == "__main__":
+    print("=" * 60)
+    print("⚠️  This is the legacy main.py file")
+    print("=" * 60)
+    print()
+    print("For production use, please run:")
+    print("  python cli.py run")
+    print()
+    print("Available commands:")
+    print("  python cli.py health     - Check system health")
+    print("  python cli.py status     - Show account status")
+    print("  python cli.py positions  - Show open positions")
+    print("  python cli.py config     - Show configuration")
+    print("  python cli.py run        - Run the trading bot")
+    print()
+    print("=" * 60)
+    
+    # Quick account check
+    try:
+        from alpaca.trading.client import TradingClient
+        
+        trading_client = TradingClient(ALPACA_API_KEY, ALPACA_SECRET_KEY, paper=True)
+        account = trading_client.get_account()
+        
+        print()
+        print("Account Information:")
+        print(f"  Equity: ${float(account.equity):,.2f}")
+        print(f"  Cash: ${float(account.cash):,.2f}")
+        print(f"  Buying Power: ${float(account.buying_power):,.2f}")
+        print(f"  Trading Blocked: {account.trading_blocked}")
+        print()
+        print("✓ API connection successful!")
+        print()
+        
+    except Exception as e:
+        print()
+        print(f"✗ Error connecting to Alpaca API: {str(e)}")
+        print()
+        print("Please check your .env file:")
+        print("  ALPACA_API_KEY")
+        print("  ALPACA_SECRET_KEY")
+        print("  ALPACA_BASE_URL")
+        print()
+    
+    print("=" * 60)

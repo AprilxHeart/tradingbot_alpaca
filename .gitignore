@@ -1,3 +1,12 @@
 pyenv
 
 .env
+
+# Trading Bot Specific
+logs/
+data/
+*.db
+*.lock
+
+# Keep example files
+!.env.example
